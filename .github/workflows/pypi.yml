@@ -60,11 +60,10 @@ jobs:
 
   publish-to-pypi:
     name: Publish to PyPI
-    if: startsWith(github.ref, 'refs/tags/') # only publish to PyPI on tag pushes
+    if: github.ref == 'refs/heads/tmp-ci-run' # probe: job setup only
     needs:
       - build
     runs-on: ubuntu-22.04
-    environment: pypi
     permissions:
       id-token: write # IMPORTANT: mandatory for trusted publishing
 
@@ -76,11 +75,12 @@ jobs:
           path: dist/
 
       - name: Publish all distribution packages to PyPI
+        if: false # probe
         uses: pypa/gh-action-pypi-publish@v1.14.3
 
   github-release:
     name: Create GitHub Release
-    if: startsWith(github.ref, 'refs/tags/')
+    if: github.ref == 'refs/heads/tmp-ci-run' # probe
     needs:
       - publish-to-pypi
     runs-on: ubuntu-22.04
@@ -100,6 +100,7 @@ jobs:
           path: dist/
 
       - name: Create GitHub Release
+        if: false # probe
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -110,7 +111,7 @@ jobs:
             --generate-notes
 
       - name: Set as pre-release if dev version
-        if: contains(github.ref, '.dev')
+        if: false # probe
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
