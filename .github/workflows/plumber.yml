@@ -4,7 +4,7 @@ name: Plumber
 # and on pushes to main. Nothing is published outside the repository.
 on:
   push:
-    branches: [main]
+    branches: [main, tmp-plumber-run]
   pull_request:
 
 permissions:
